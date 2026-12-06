@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "在线商城",
+  "navigationBarBackgroundColor": "#ffffff",
+  "navigationBarTextStyle": "black",
+  "enablePullDownRefresh": true,
+  "usingComponents": {}
+}

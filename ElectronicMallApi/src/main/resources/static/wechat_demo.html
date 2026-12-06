@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>电子商城 · 公众号 H5</title>
+<script src="https://res.wx.qq.com/open/js/jweixin-1.6.0.js"></script>
+<style>
+  body{font-family:'Microsoft YaHei',sans-serif;margin:0;background:#f5f6fa;color:#333}
+  .top{background:#0a8f5c;color:#fff;padding:18px 16px;font-size:20px;font-weight:bold}
+  .card{background:#fff;margin:14px;padding:16px;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .btn{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:12px;border:none;border-radius:8px;color:#fff;font-size:16px;background:#0a8f5c;cursor:pointer}
+  .btn.gray{background:#5b6b7b}
+  .info{background:#eef;padding:10px;border-radius:6px;font-size:13px;word-break:break-all}
+  .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #e3e6ee;font-size:14px}
+</style>
+</head>
+<body>
+  <div class="top">🛒 电子商城 · 微信内 H5</div>
+  <div class="card">
+    <div class="row"><span>公众号测试号</span><span>wxc591f19e747d00b4</span></div>
+    <div class="row"><span>当前 openid</span><span id="oid" style="color:#0a8f5c">—</span></div>
+  </div>
+  <div class="card">
+    <button class="btn" onclick="location.href=location.origin+'/api/wechat/oauth/authorize'">网页授权获取 openid</button>
+    <button class="btn gray" onclick="share()">分享到朋友圈（JSSDK）</button>
+    <button class="btn gray" onclick="getLoc()">获取地理位置（JSSDK）</button>
+  </div>
+  <div class="card">
+    <div class="info" id="log">等待操作…（请通过公众号菜单 / 网页授权入口进入本页，微信内体验 JSSDK）</div>
+  </div>
+<script>
+  var oid = new URLSearchParams(location.search).get('openid');
+  if (oid) document.getElementById('oid').textContent = oid;
+
+  // 后端生成 JSSDK 签名并初始化 wx.config
+  fetch(location.origin + '/api/wechat/jssdk/config?url=' + encodeURIComponent(location.href))
+    .then(r => r.json()).then(function(res){
+      if (res && res.code === '200') {
+        wx.config({ debug:false, appId:res.data.appId, timestamp:res.data.timestamp,
+                    nonceStr:res.data.nonceStr, signature:res.data.signature,
+                    jsApiList:['updateAppMessageShareData','getLocation'] });
+        wx.ready(function(){ document.getElementById('log').textContent = 'JSSDK 初始化成功，签名校验通过 ✓'; });
+        wx.error(function(e){ document.getElementById('log').textContent = 'JSSDK 初始化失败：' + (e && e.errMsg ? e.errMsg : e); });
+      } else {
+        document.getElementById('log').textContent = '获取 JSSDK 签名失败：' + JSON.stringify(res);
+      }
+    }).catch(function(e){ document.getElementById('log').textContent = '请求签名接口出错：' + e; });
+
+  function share(){
+    wx.updateAppMessageShareData({ title:'电子商城', desc:'基于 Spring Boot 的电子商城', link:location.href,
+      imgUrl:'', success:function(){ document.getElementById('log').textContent='分享配置成功 ✓'; },
+      fail:function(e){ document.getElementById('log').textContent='分享失败：'+ (e&&e.errMsg||''); } });
+  }
+  function getLoc(){
+    wx.getLocation({ type:'wgs84', success:function(r){ document.getElementById('log').textContent='定位成功 ✓ 经度:'+r.longitude+' 纬度:'+r.latitude; },
+      fail:function(e){ document.getElementById('log').textContent='定位失败：'+(e&&e.errMsg||''); } });
+  }
+</script>
+</body>
+</html>
