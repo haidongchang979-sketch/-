@@ -97,11 +97,7 @@ export default {
       if (m.action === 'cart') {
         uni.switchTab({ url: '/pages/cart/cart' })
       } else if (m.action === 'about') {
-        uni.showModal({
-          title: '关于我们',
-          content: '基于 Spring Boot 的电子商城，课程实训项目。后端 Spring Boot + MyBatis + MySQL + Redis，前端 Vue / uni-app。',
-          showCancel: false
-        })
+        uni.navigateTo({ url: '/pages/about/about' })
       } else if (m.action === 'base') {
         uni.showModal({
           title: '服务器地址',

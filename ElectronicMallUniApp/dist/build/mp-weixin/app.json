@@ -5,7 +5,8 @@
     "pages/detail/detail",
     "pages/cart/cart",
     "pages/mine/mine",
-    "pages/login/login"
+    "pages/login/login",
+    "pages/about/about"
   ],
   "window": {
     "navigationBarTextStyle": "black",

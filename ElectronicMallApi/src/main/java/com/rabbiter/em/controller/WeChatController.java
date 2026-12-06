@@ -31,6 +31,16 @@ public class WeChatController {
     public static final String SITE_URL = System.getProperty("em.site",
             "https://alto-conjunction-thickness-controller.trycloudflare.com");
 
+    /** 小组全体成员（用于“关于”菜单与关键词自动回复） */
+    public static final String MEMBERS = "【关于我们】电子商城开发组\n"
+            + "常海东 2320118054（组长）\n"
+            + "林宏烨 2320118040\n"
+            + "唐麟松 2320118084\n"
+            + "杨志 2320118029\n"
+            + "陈康 2220118040\n"
+            + "指导教师：龙伟麟\n"
+            + "基于 Spring Boot 的电子商城 · 课程实训项目";
+
     /** 微信接口基础地址 */
     private static final String WX_API = "https://api.weixin.qq.com";
 
@@ -70,13 +80,19 @@ public class WeChatController {
             if ("event".equals(msgType) && "subscribe".equals(map.get("Event"))) {
                 replyContent = "欢迎关注电子商城公众号！点击下方菜单「进入商城」即可选购好物，回复\"商品\"查看最新推荐。";
             } else if ("event".equals(msgType) && "CLICK".equalsIgnoreCase(map.get("Event"))) {
-                if ("HOT_GOODS".equals(eventKey)) {
+                if ("ABOUT".equals(eventKey)) {
+                    replyContent = MEMBERS;
+                } else if ("MY_ORDER".equals(eventKey)) {
+                    replyContent = "在商城「我的 - 我的订单」中可查看全部订单记录。\n" + SITE_URL + "/wechat_demo.html";
+                } else if ("HOT_GOODS".equals(eventKey)) {
                     replyContent = "【热门商品】精选 48 款好物已上架，点击链接直接逛：\n" + SITE_URL + "/wechat_demo.html";
                 } else if ("CONTACT".equals(eventKey)) {
                     replyContent = "客服在线时间 9:00-21:00，也可在商城「我的 - 联系客服」留言。\n" + SITE_URL + "/wechat_demo.html";
                 } else {
                     replyContent = "点击链接进入在线商城：\n" + SITE_URL + "/wechat_demo.html";
                 }
+            } else if (StrUtil.isNotBlank(content) && (content.contains("关于") || content.contains("成员"))) {
+                replyContent = MEMBERS;
             } else if (StrUtil.isNotBlank(content) && content.contains("商品")) {
                 replyContent = "电子商城精选好物已上架，点击链接浏览：" + SITE_URL + "/wechat_demo.html";
             } else {
@@ -147,7 +163,8 @@ public class WeChatController {
                     + "{\"type\":\"click\",\"name\":\"热门商品\",\"key\":\"HOT_GOODS\"},"
                     + "{\"name\":\"更多\",\"sub_button\":["
                     + "{\"type\":\"click\",\"name\":\"我的订单\",\"key\":\"MY_ORDER\"},"
-                    + "{\"type\":\"click\",\"name\":\"联系客服\",\"key\":\"CONTACT\"}"
+                    + "{\"type\":\"click\",\"name\":\"联系客服\",\"key\":\"CONTACT\"},"
+                    + "{\"type\":\"click\",\"name\":\"关于\",\"key\":\"ABOUT\"}"
                     + "]}"
                     + "]}";
         } else {
@@ -157,7 +174,8 @@ public class WeChatController {
                     + "{\"type\":\"view\",\"name\":\"个人中心\",\"url\":\"" + home + "/api/wechat/oauth/authorize\"},"
                     + "{\"name\":\"更多\",\"sub_button\":["
                     + "{\"type\":\"click\",\"name\":\"热门商品\",\"key\":\"HOT_GOODS\"},"
-                    + "{\"type\":\"click\",\"name\":\"联系客服\",\"key\":\"CONTACT\"}"
+                    + "{\"type\":\"click\",\"name\":\"联系客服\",\"key\":\"CONTACT\"},"
+                    + "{\"type\":\"click\",\"name\":\"关于\",\"key\":\"ABOUT\"}"
                     + "]}"
                     + "]}";
         }

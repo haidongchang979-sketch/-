@@ -1,0 +1,5 @@
+Picked up JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF-8 -Dsun.jnu.encoding=UTF-8
+TestWrite.java:3: 错误: 写入TestWrite时出错: D:\电子商城\电子商城\ElectronicMallApi - idea\target\classes\TestWrite.class
+public class TestWrite {
+       ^
+1 个错误
